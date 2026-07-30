@@ -1,0 +1,1096 @@
+-- Script Path: game:GetService("Players").zengasengs.PlayerGui.AdminPanel.AdminPanelClient
+-- Took 0.46s to decompile.
+-- Executor: Synapse Z (v1.0.3.3)
+
+-- Decompiled with Medal
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+local LocalPlayer = Players.LocalPlayer
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local AdminPanelAuth = Remotes:WaitForChild("AdminPanelAuth")
+local AdminPanelTeleport = Remotes:WaitForChild("AdminPanelTeleport")
+local AdminPanelSaveSettings = Remotes:WaitForChild("AdminPanelSaveSettings")
+local AdminPanelGetSettings = Remotes:WaitForChild("AdminPanelGetSettings")
+local AdminTeleportResult = Remotes:WaitForChild("AdminTeleportResult")
+local AdminGlobalAutoTP = Remotes:WaitForChild("AdminGlobalAutoTP")
+local AdminGlobalAutoTPStatus = Remotes:WaitForChild("AdminGlobalAutoTPStatus")
+local AdminPanelBan = Remotes:WaitForChild("AdminPanelBan")
+local AdminPanelBanResult = Remotes:WaitForChild("AdminPanelBanResult")
+local AdminGrantChanged = Remotes:WaitForChild("AdminGrantChanged")
+local AdminGetStatus = Remotes:WaitForChild("AdminGetStatus")
+local AdminGetWhitelist = Remotes:WaitForChild("AdminGetWhitelist")
+local AdminWhitelistToggle = Remotes:WaitForChild("AdminWhitelistToggle")
+local AdminWhitelistChanged = Remotes:WaitForChild("AdminWhitelistChanged")
+local v_u_21 = AdminPanelAuth:InvokeServer() and true or false
+local v22, v23 = pcall(function()
+    -- upvalues: (copy) AdminGetStatus
+    return AdminGetStatus:InvokeServer()
+end)
+local v_u_24, v_u_25
+if v22 and type(v23) == "table" then
+    v_u_24 = v23.permanent and true or false
+    v_u_25 = v23.expires
+else
+    v_u_24 = false
+    v_u_25 = nil
+end
+local v26 = AdminPanelGetSettings:InvokeServer()
+local v_u_27 = v26 and (v26.serverId or "") or ""
+local v_u_28 = v26 and (v26.jobId or "") or ""
+local friendsOnly = v26
+if friendsOnly then
+    friendsOnly = v26.friendsOnly
+end
+local v_u_30 = friendsOnly == true
+local v_u_31 = v_u_30
+local v32 = TeleportService:GetLocalPlayerTeleportData()
+if v32 and v32.adminSettings then
+    v_u_27 = v32.adminSettings.serverId or v_u_27
+    v_u_28 = v32.adminSettings.jobId or v_u_28
+end
+local v_u_33 = {
+    ["bg"] = Color3.fromRGB(0, 0, 0),
+    ["panel"] = Color3.fromRGB(10, 10, 10),
+    ["accent"] = Color3.fromRGB(108, 82, 230),
+    ["text"] = Color3.fromRGB(255, 255, 255),
+    ["subtle"] = Color3.fromRGB(155, 155, 155),
+    ["success"] = Color3.fromRGB(68, 196, 110),
+    ["danger"] = Color3.fromRGB(220, 55, 55),
+    ["input"] = Color3.fromRGB(20, 20, 20),
+    ["tabOff"] = Color3.fromRGB(26, 26, 26),
+    ["border"] = Color3.fromRGB(48, 48, 48),
+    ["card"] = Color3.fromRGB(18, 18, 18)
+}
+local function v_u_40(p34, p35, p36, p37, p38) -- name: uiPad
+    local v39 = Instance.new("UIPadding")
+    v39.PaddingTop = UDim.new(0, p35 or 0)
+    v39.PaddingLeft = UDim.new(0, p36 or 0)
+    v39.PaddingRight = UDim.new(0, p37 or 0)
+    v39.PaddingBottom = UDim.new(0, p38 or 0)
+    v39.Parent = p34
+end
+local function v51(p41, p42, p43, p44, p45) -- name: mkInputRow
+    -- upvalues: (copy) v_u_33, (copy) v_u_40
+    local v46 = Instance.new("TextLabel")
+    v46.Size = UDim2.new(1, 0, 0, 13)
+    v46.BackgroundTransparency = 1
+    v46.Text = p42
+    v46.TextColor3 = v_u_33.subtle
+    v46.Font = Enum.Font.GothamSemibold
+    v46.TextSize = 10
+    v46.TextXAlignment = Enum.TextXAlignment.Left
+    v46.LayoutOrder = p45 * 2 - 1
+    v46.ZIndex = 7
+    v46.Parent = p41
+    local v47 = Instance.new("TextBox")
+    v47.Size = UDim2.new(1, 0, 0, 34)
+    v47.BackgroundColor3 = v_u_33.input
+    v47.Text = p44 or ""
+    v47.PlaceholderText = p43
+    v47.TextColor3 = v_u_33.text
+    v47.PlaceholderColor3 = v_u_33.subtle
+    v47.Font = Enum.Font.Gotham
+    v47.TextSize = 13
+    v47.ClearTextOnFocus = false
+    v47.BorderSizePixel = 0
+    v47.LayoutOrder = p45 * 2
+    v47.ZIndex = 7
+    v47.Parent = p41
+    local v48 = Instance.new("UICorner")
+    v48.CornerRadius = UDim.new(0, 6)
+    v48.Parent = v47
+    local border = v_u_33.border
+    local v50 = Instance.new("UIStroke")
+    v50.Color = border or v_u_33.border
+    v50.Thickness = 1
+    v50.Parent = v47
+    v_u_40(v47, 0, 10, 10, 0)
+    return v47
+end
+local Parent = script.Parent
+Parent.ResetOnSpawn = false
+local v_u_53 = Instance.new("TextButton")
+v_u_53.Name = "AdminToggle"
+v_u_53.Size = UDim2.new(0, 110, 0, 30)
+v_u_53.AnchorPoint = Vector2.new(1, 0)
+v_u_53.Position = UDim2.new(1, -6, 0, 8)
+v_u_53.BackgroundColor3 = v_u_33.bg
+v_u_53.Text = "\226\154\153  Admin"
+v_u_53.TextColor3 = v_u_33.text
+v_u_53.Font = Enum.Font.GothamBold
+v_u_53.TextSize = 13
+v_u_53.ZIndex = 10
+v_u_53.Parent = Parent
+local v54 = Instance.new("UICorner")
+v54.CornerRadius = UDim.new(0, 8)
+v54.Parent = v_u_53
+local accent = v_u_33.accent
+local v56 = Instance.new("UIStroke")
+v56.Color = accent or v_u_33.border
+v56.Thickness = 1.5
+v56.Parent = v_u_53
+v_u_53.Visible = v_u_21
+local v_u_57 = Instance.new("Frame")
+v_u_57.Name = "AdminPanel"
+v_u_57.Size = UDim2.new(0.94, 0, 0.86, 0)
+v_u_57.AnchorPoint = Vector2.new(0.5, 0.5)
+v_u_57.Position = UDim2.new(0.5, 0, 0.5, 0)
+v_u_57.BackgroundColor3 = v_u_33.panel
+v_u_57.BorderSizePixel = 0
+v_u_57.Visible = false
+v_u_57.ZIndex = 5
+v_u_57.Parent = Parent
+local v58 = Instance.new("UICorner")
+v58.CornerRadius = UDim.new(0, 12)
+v58.Parent = v_u_57
+local border_0 = v_u_33.border
+local v60 = Instance.new("UIStroke")
+v60.Color = border_0 or v_u_33.border
+v60.Thickness = 1
+v60.Parent = v_u_57
+Instance.new("UISizeConstraint", v_u_57).MaxSize = Vector2.new(600, 580)
+local v61 = Instance.new("Frame")
+v61.Size = UDim2.new(1, 0, 0, 50)
+v61.BackgroundColor3 = v_u_33.bg
+v61.BorderSizePixel = 0
+v61.ZIndex = 6
+v61.Parent = v_u_57
+local v62 = Instance.new("UICorner")
+v62.CornerRadius = UDim.new(0, 12)
+v62.Parent = v61
+local v63 = Instance.new("Frame")
+v63.Size = UDim2.new(1, 0, 0, 14)
+v63.Position = UDim2.new(0, 0, 1, -14)
+v63.BackgroundColor3 = v_u_33.bg
+v63.BorderSizePixel = 0
+v63.ZIndex = 6
+v63.Parent = v61
+local v64 = Instance.new("TextLabel")
+v64.Size = UDim2.new(1, -100, 1, 0)
+v64.Position = UDim2.new(0, 16, 0, 0)
+v64.BackgroundTransparency = 1
+v64.Text = "\226\154\153  Admin Panel"
+v64.TextColor3 = v_u_33.text
+v64.Font = Enum.Font.GothamBold
+v64.TextSize = 16
+v64.TextXAlignment = Enum.TextXAlignment.Left
+v64.ZIndex = 7
+v64.Parent = v61
+local v65 = Instance.new("TextButton")
+v65.Size = UDim2.new(0, 28, 0, 28)
+v65.Position = UDim2.new(1, -38, 0.5, -14)
+v65.BackgroundColor3 = v_u_33.danger
+v65.Text = "\226\156\149"
+v65.TextColor3 = v_u_33.text
+v65.Font = Enum.Font.GothamBold
+v65.TextSize = 12
+v65.ZIndex = 8
+v65.Parent = v61
+local v66 = Instance.new("UICorner")
+v66.CornerRadius = UDim.new(0, 6)
+v66.Parent = v65
+local v_u_67 = Instance.new("TextLabel")
+v_u_67.Name = "AdminTimeLbl"
+v_u_67.AnchorPoint = Vector2.new(1, 0.5)
+v_u_67.Position = UDim2.new(1, -46, 0.5, 0)
+v_u_67.Size = UDim2.new(0, 160, 0, 20)
+v_u_67.BackgroundTransparency = 1
+v_u_67.Text = ""
+v_u_67.TextColor3 = v_u_33.subtle
+v_u_67.Font = Enum.Font.GothamSemibold
+v_u_67.TextSize = 13
+v_u_67.TextXAlignment = Enum.TextXAlignment.Right
+v_u_67.ZIndex = 7
+v_u_67.Parent = v61
+local v_u_68 = Instance.new("Frame")
+v_u_68.Size = UDim2.new(1, -20, 0, 36)
+v_u_68.Position = UDim2.new(0, 10, 0, 57)
+v_u_68.BackgroundColor3 = v_u_33.input
+v_u_68.BorderSizePixel = 0
+v_u_68.ZIndex = 6
+v_u_68.Parent = v_u_57
+local v69 = Instance.new("UICorner")
+v69.CornerRadius = UDim.new(0, 8)
+v69.Parent = v_u_68
+v_u_40(v_u_68, 4, 4, 4, 4)
+local Horizontal = Enum.FillDirection.Horizontal
+local v71 = Instance.new("UIListLayout")
+v71.SortOrder = Enum.SortOrder.LayoutOrder
+v71.FillDirection = Horizontal or Enum.FillDirection.Vertical
+v71.Padding = UDim.new(0, 4)
+v71.Parent = v_u_68
+local v_u_72 = Instance.new("Frame")
+v_u_72.Size = UDim2.new(1, -20, 1, -107)
+v_u_72.Position = UDim2.new(0, 10, 0, 102)
+v_u_72.BackgroundTransparency = 1
+v_u_72.ClipsDescendants = true
+v_u_72.ZIndex = 5
+v_u_72.Parent = v_u_57
+local v_u_73 = {}
+local v_u_74 = {}
+local function v80(p75, p76) -- name: makeTab
+    -- upvalues: (copy) v_u_33, (copy) v_u_68, (copy) v_u_72, (copy) v_u_73, (copy) v_u_74
+    local v77 = Instance.new("TextButton")
+    v77.Name = p75 .. "Tab"
+    v77.Size = UDim2.new(0.5, -2, 1, 0)
+    v77.BackgroundColor3 = v_u_33.tabOff
+    v77.Text = p75
+    v77.TextColor3 = v_u_33.subtle
+    v77.Font = Enum.Font.GothamSemibold
+    v77.TextSize = 13
+    v77.BorderSizePixel = 0
+    v77.LayoutOrder = p76
+    v77.ZIndex = 7
+    v77.Parent = v_u_68
+    local v78 = Instance.new("UICorner")
+    v78.CornerRadius = UDim.new(0, 6)
+    v78.Parent = v77
+    local v79 = Instance.new("ScrollingFrame")
+    v79.Size = UDim2.new(1, 0, 1, 0)
+    v79.BackgroundTransparency = 1
+    v79.BorderSizePixel = 0
+    v79.ScrollBarThickness = 6
+    v79.ScrollBarImageColor3 = v_u_33.accent
+    v79.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    v79.CanvasSize = UDim2.new(0, 0, 0, 0)
+    v79.Visible = false
+    v79.ZIndex = 5
+    v79.Parent = v_u_72
+    v_u_73[p75] = v79
+    v_u_74[p75] = v77
+    return v79
+end
+local function v_u_86(p81) -- name: switchTab
+    -- upvalues: (copy) v_u_73, (copy) v_u_74, (copy) v_u_33
+    for v82, v83 in pairs(v_u_73) do
+        v83.Visible = v82 == p81
+    end
+    for v84, v85 in pairs(v_u_74) do
+        v85.BackgroundColor3 = v84 == p81 and v_u_33.accent or v_u_33.tabOff
+        v85.TextColor3 = v84 == p81 and v_u_33.text or v_u_33.subtle
+    end
+end
+local v_u_87 = v80("Players", 1)
+local v88 = v80("Settings", 2)
+v_u_40(v_u_87, 10, 10, 10, 10)
+local v89 = Instance.new("UIListLayout")
+v89.SortOrder = Enum.SortOrder.LayoutOrder
+v89.FillDirection = Enum.FillDirection.Vertical
+v89.Padding = UDim.new(0, 10)
+v89.Parent = v_u_87
+local v90 = Instance.new("Frame")
+v90.Size = UDim2.new(1, 0, 0, 0)
+v90.AutomaticSize = Enum.AutomaticSize.Y
+v90.BackgroundColor3 = v_u_33.bg
+v90.BorderSizePixel = 0
+v90.LayoutOrder = 0
+v90.ZIndex = 6
+v90.Parent = v_u_87
+local v91 = Instance.new("UICorner")
+v91.CornerRadius = UDim.new(0, 8)
+v91.Parent = v90
+local border_1 = v_u_33.border
+local v93 = Instance.new("UIStroke")
+v93.Color = border_1 or v_u_33.border
+v93.Thickness = 1
+v93.Parent = v90
+v_u_40(v90, 10, 12, 12, 10)
+local v94 = Instance.new("UIListLayout")
+v94.SortOrder = Enum.SortOrder.LayoutOrder
+v94.FillDirection = Enum.FillDirection.Vertical
+v94.Padding = UDim.new(0, 6)
+v94.Parent = v90
+local v_u_95 = v51(v90, "PLACE ID", "Enter Place ID (required)", v_u_27, 1)
+local v_u_96 = v51(v90, "JOB ID", "Enter Job ID (leave blank = any server)", v_u_28, 2)
+local v_u_97 = false
+local v_u_98 = Instance.new("TextButton")
+v_u_98.Size = UDim2.new(1, 0, 0, 44)
+v_u_98.BackgroundColor3 = v_u_33.tabOff
+v_u_98.Text = "Global AutoTP: OFF  \226\128\148  uses Place ID & Job ID above"
+v_u_98.TextColor3 = v_u_33.subtle
+v_u_98.Font = Enum.Font.GothamBold
+v_u_98.TextSize = 13
+v_u_98.BorderSizePixel = 0
+v_u_98.LayoutOrder = 1
+v_u_98.ZIndex = 6
+v_u_98.Parent = v_u_87
+local v99 = Instance.new("UICorner")
+v99.CornerRadius = UDim.new(0, 8)
+v99.Parent = v_u_98
+local border_2 = v_u_33.border
+local v101 = Instance.new("UIStroke")
+v101.Color = border_2 or v_u_33.border
+v101.Thickness = 1
+v101.Parent = v_u_98
+local function v_u_102() -- name: refreshAutoTpBtn
+    -- upvalues: (ref) v_u_97, (copy) v_u_98, (copy) v_u_33
+    if v_u_97 then
+        v_u_98.BackgroundColor3 = v_u_33.danger
+        v_u_98.TextColor3 = v_u_33.text
+        v_u_98.Text = "Global AutoTP: ON  \226\128\148  click to stop"
+    else
+        v_u_98.BackgroundColor3 = v_u_33.tabOff
+        v_u_98.TextColor3 = v_u_33.subtle
+        v_u_98.Text = "Global AutoTP: OFF  \226\128\148  uses Place ID & Job ID above"
+    end
+end
+v_u_98.MouseButton1Click:Connect(function()
+    -- upvalues: (ref) v_u_97, (copy) AdminGlobalAutoTP, (copy) v_u_95, (copy) v_u_96, (copy) v_u_98, (copy) v_u_33, (copy) v_u_102
+    if v_u_97 then
+        AdminGlobalAutoTP:FireServer("off")
+        return
+    else
+        local Text = v_u_95.Text
+        local Text_0 = v_u_96.Text
+        if Text == "" or not tonumber(Text) then
+            v_u_98.Text = "Set a Place ID first!"
+            v_u_98.BackgroundColor3 = v_u_33.danger
+            v_u_98.TextColor3 = v_u_33.text
+            task.delay(2, v_u_102)
+        else
+            AdminGlobalAutoTP:FireServer("on", Text, Text_0)
+        end
+    end
+end)
+AdminGlobalAutoTPStatus.OnClientEvent:Connect(function(p105)
+    -- upvalues: (ref) v_u_97, (copy) v_u_98, (copy) v_u_33
+    v_u_97 = p105
+    if v_u_97 then
+        v_u_98.BackgroundColor3 = v_u_33.danger
+        v_u_98.TextColor3 = v_u_33.text
+        v_u_98.Text = "Global AutoTP: ON  \226\128\148  click to stop"
+    else
+        v_u_98.BackgroundColor3 = v_u_33.tabOff
+        v_u_98.TextColor3 = v_u_33.subtle
+        v_u_98.Text = "Global AutoTP: OFF  \226\128\148  uses Place ID & Job ID above"
+    end
+end)
+local v106 = Instance.new("TextLabel")
+v106.Size = UDim2.new(1, 0, 0, 14)
+v106.BackgroundTransparency = 1
+v106.Text = "ONLINE PLAYERS"
+v106.TextColor3 = v_u_33.subtle
+v106.Font = Enum.Font.GothamSemibold
+v106.TextSize = 10
+v106.TextXAlignment = Enum.TextXAlignment.Left
+v106.LayoutOrder = 2
+v106.ZIndex = 6
+v106.Parent = v_u_87
+local v_u_107 = Instance.new("TextBox")
+v_u_107.Size = UDim2.new(1, 0, 0, 34)
+v_u_107.BackgroundColor3 = v_u_33.input
+v_u_107.Text = ""
+v_u_107.PlaceholderText = "Search players..."
+v_u_107.TextColor3 = v_u_33.text
+v_u_107.PlaceholderColor3 = v_u_33.subtle
+v_u_107.Font = Enum.Font.Gotham
+v_u_107.TextSize = 13
+v_u_107.ClearTextOnFocus = false
+v_u_107.BorderSizePixel = 0
+v_u_107.LayoutOrder = 3
+v_u_107.ZIndex = 6
+v_u_107.Parent = v_u_87
+local v108 = Instance.new("UICorner")
+v108.CornerRadius = UDim.new(0, 6)
+v108.Parent = v_u_107
+local border_3 = v_u_33.border
+local v110 = Instance.new("UIStroke")
+v110.Color = border_3 or v_u_33.border
+v110.Thickness = 1
+v110.Parent = v_u_107
+v_u_40(v_u_107, 0, 10, 10, 0)
+local v_u_111 = Instance.new("TextLabel")
+v_u_111.Size = UDim2.new(1, 0, 0, 18)
+v_u_111.BackgroundTransparency = 1
+v_u_111.Text = ""
+v_u_111.TextColor3 = v_u_33.success
+v_u_111.Font = Enum.Font.GothamSemibold
+v_u_111.TextSize = 12
+v_u_111.TextXAlignment = Enum.TextXAlignment.Left
+v_u_111.LayoutOrder = 4
+v_u_111.ZIndex = 6
+v_u_111.Parent = v_u_87
+local v_u_112 = {}
+local v_u_113 = nil
+local v_u_114 = {}
+local function v_u_119(p115) -- name: filterPlayers
+    -- upvalues: (ref) v_u_112
+    local v116 = (p115 or ""):lower()
+    for _, v117 in pairs(v_u_112) do
+        local v118 = (v116 == "" or v117.nameLower:find(v116, 1, true) ~= nil) and true or v117.displayLower:find(v116, 1, true) ~= nil
+        v117.card.Visible = v118
+    end
+end
+local function v_u_123(p120) -- name: getSignText
+    local Character = p120.Character
+    if not Character then
+        return ""
+    end
+    local v122 = Character:FindFirstChild("PlayerSign")
+    if v122 then
+        v122 = v122:FindFirstChild("SignBoard")
+    end
+    if v122 then
+        v122 = v122:FindFirstChild("SignSurface")
+    end
+    if v122 then
+        v122 = v122:FindFirstChild("BG")
+    end
+    if v122 then
+        v122 = v122:FindFirstChild("SignText")
+    end
+    return v122 and v122.Text or ""
+end
+local function v_u_155() -- name: buildPlayerList
+    -- upvalues: (ref) v_u_112, (copy) Players, (ref) v_u_114, (copy) v_u_33, (copy) v_u_87, (copy) v_u_123, (ref) v_u_31, (copy) LocalPlayer, (copy) v_u_95, (copy) v_u_96, (ref) v_u_113, (copy) AdminPanelTeleport, (copy) AdminPanelBan, (copy) AdminWhitelistToggle, (copy) v_u_119, (copy) v_u_107
+    for _, v124 in pairs(v_u_112) do
+        v124.card:Destroy()
+    end
+    v_u_112 = {}
+    for v125, v_u_126 in ipairs(Players:GetPlayers()) do
+        if not v_u_114[v_u_126.UserId] then
+            local v127 = Instance.new("Frame")
+            v127.Size = UDim2.new(1, 0, 0, 96)
+            v127.BackgroundColor3 = v_u_33.card
+            v127.BorderSizePixel = 0
+            v127.LayoutOrder = v125 + 4
+            v127.ZIndex = 6
+            v127.Parent = v_u_87
+            local v128 = Instance.new("UICorner")
+            v128.CornerRadius = UDim.new(0, 10)
+            v128.Parent = v127
+            local border_4 = v_u_33.border
+            local v130 = Instance.new("UIStroke")
+            v130.Color = border_4 or v_u_33.border
+            v130.Thickness = 1
+            v130.Parent = v127
+            local v_u_131 = Instance.new("ImageLabel")
+            v_u_131.Size = UDim2.new(0, 48, 0, 48)
+            v_u_131.Position = UDim2.new(0, 8, 0.5, -24)
+            v_u_131.BackgroundColor3 = v_u_33.tabOff
+            v_u_131.Image = ""
+            v_u_131.ScaleType = Enum.ScaleType.Crop
+            v_u_131.ZIndex = 7
+            v_u_131.Parent = v127
+            local v132 = Instance.new("UICorner")
+            v132.CornerRadius = UDim.new(0, 8)
+            v132.Parent = v_u_131
+            task.spawn(function()
+                -- upvalues: (ref) Players, (copy) v_u_126, (copy) v_u_131
+                local v133, v134 = pcall(function()
+                    -- upvalues: (ref) Players, (ref) v_u_126
+                    return Players:GetUserThumbnailAsync(v_u_126.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+                end)
+                if v133 and (v134 and v_u_131.Parent) then
+                    v_u_131.Image = v134
+                end
+            end)
+            local v135 = Instance.new("TextLabel")
+            v135.Size = UDim2.new(1, -190, 0, 20)
+            v135.Position = UDim2.new(0, 66, 0, 8)
+            v135.BackgroundTransparency = 1
+            v135.Text = v_u_126.DisplayName
+            v135.TextColor3 = v_u_33.text
+            v135.Font = Enum.Font.GothamBold
+            v135.TextSize = 14
+            v135.TextXAlignment = Enum.TextXAlignment.Left
+            v135.ZIndex = 7
+            v135.Parent = v127
+            local v136 = Instance.new("TextLabel")
+            v136.Size = UDim2.new(1, -190, 0, 14)
+            v136.Position = UDim2.new(0, 66, 0, 29)
+            v136.BackgroundTransparency = 1
+            v136.Text = "@" .. v_u_126.Name
+            v136.TextColor3 = v_u_33.subtle
+            v136.Font = Enum.Font.Gotham
+            v136.TextSize = 11
+            v136.TextXAlignment = Enum.TextXAlignment.Left
+            v136.ZIndex = 7
+            v136.Parent = v127
+            local v137 = Instance.new("TextLabel")
+            v137.Size = UDim2.new(1, -190, 0, 16)
+            v137.Position = UDim2.new(0, 66, 0, 45)
+            v137.BackgroundTransparency = 1
+            v137.Text = v_u_123(v_u_126)
+            v137.TextColor3 = Color3.fromRGB(210, 210, 210)
+            v137.Font = Enum.Font.GothamSemibold
+            v137.TextSize = 11
+            v137.TextXAlignment = Enum.TextXAlignment.Left
+            v137.TextTruncate = Enum.TextTruncate.AtEnd
+            v137.ZIndex = 7
+            v137.Parent = v127
+            local v_u_138 = Instance.new("TextButton")
+            v_u_138.Size = UDim2.new(0, 106, 0, 28)
+            v_u_138.Position = UDim2.new(1, -114, 0, 8)
+            v_u_138.BackgroundColor3 = v_u_33.accent
+            v_u_138.Text = "Teleport"
+            v_u_138.TextColor3 = v_u_33.text
+            v_u_138.Font = Enum.Font.GothamBold
+            v_u_138.TextSize = 13
+            v_u_138.ZIndex = 8
+            v_u_138.Parent = v127
+            local v139 = Instance.new("UICorner")
+            v139.CornerRadius = UDim.new(0, 8)
+            v139.Parent = v_u_138
+            local v_u_140 = Instance.new("TextButton")
+            v_u_140.Size = UDim2.new(0, 106, 0, 28)
+            v_u_140.Position = UDim2.new(1, -114, 0, 40)
+            v_u_140.BackgroundColor3 = v_u_33.tabOff
+            v_u_140.Text = "Ban"
+            v_u_140.TextColor3 = v_u_33.danger
+            v_u_140.Font = Enum.Font.GothamBold
+            v_u_140.TextSize = 13
+            v_u_140.ZIndex = 8
+            v_u_140.Parent = v127
+            local v141 = Instance.new("UICorner")
+            v141.CornerRadius = UDim.new(0, 8)
+            v141.Parent = v_u_140
+            local danger = v_u_33.danger
+            local v143 = Instance.new("UIStroke")
+            v143.Color = danger or v_u_33.border
+            v143.Thickness = 1
+            v143.Parent = v_u_140
+            local v_u_144 = Instance.new("TextButton")
+            v_u_144.Size = UDim2.new(0, 106, 0, 28)
+            v_u_144.Position = UDim2.new(1, -114, 0, 72)
+            v_u_144.BackgroundColor3 = v_u_33.tabOff
+            v_u_144.Text = "Whitelist"
+            v_u_144.TextColor3 = Color3.fromRGB(90, 160, 230)
+            v_u_144.Font = Enum.Font.GothamBold
+            v_u_144.TextSize = 12
+            v_u_144.ZIndex = 8
+            v_u_144.Parent = v127
+            local v145 = Instance.new("UICorner")
+            v145.CornerRadius = UDim.new(0, 8)
+            v145.Parent = v_u_144
+            local v146 = Color3.fromRGB(90, 160, 230)
+            local v147 = Instance.new("UIStroke")
+            v147.Color = v146 or v_u_33.border
+            v147.Thickness = 1
+            v147.Parent = v_u_144
+            local UserId = not v_u_31 or v_u_126.UserId == LocalPlayer.UserId
+            if v_u_31 and v_u_126.UserId ~= LocalPlayer.UserId then
+                local v_u_149 = false
+                task.spawn(function()
+                    -- upvalues: (ref) LocalPlayer, (copy) v_u_126, (ref) v_u_149, (copy) v_u_138, (ref) v_u_33
+                    local v150, v151 = pcall(function()
+                        -- upvalues: (ref) LocalPlayer, (ref) v_u_126
+                        return LocalPlayer:IsFriendsWith(v_u_126.UserId)
+                    end)
+                    if v150 then
+                        v_u_149 = v151
+                        if not v151 and (v_u_138 and v_u_138.Parent) then
+                            v_u_138.BackgroundColor3 = v_u_33.tabOff
+                            v_u_138.TextColor3 = v_u_33.subtle
+                            v_u_138.Text = "Not friend"
+                            v_u_138.AutoButtonColor = false
+                            return
+                        end
+                    else
+                        v_u_149 = true
+                    end
+                end)
+                UserId = v_u_149
+            end
+            v_u_138.MouseButton1Click:Connect(function()
+                -- upvalues: (ref) UserId, (ref) v_u_95, (ref) v_u_96, (copy) v_u_138, (ref) v_u_33, (ref) v_u_113, (ref) AdminPanelTeleport, (copy) v_u_126
+                if UserId then
+                    local Text_1 = v_u_95.Text
+                    local Text_2 = v_u_96.Text
+                    if Text_1 == "" or not tonumber(Text_1) then
+                        v_u_138.Text = "Need Place ID!"
+                        v_u_138.BackgroundColor3 = v_u_33.danger
+                        task.delay(2, function()
+                            -- upvalues: (ref) v_u_138, (ref) v_u_33
+                            if v_u_138 and v_u_138.Parent then
+                                v_u_138.Text = "Teleport"
+                                v_u_138.BackgroundColor3 = v_u_33.accent
+                            end
+                        end)
+                    else
+                        v_u_113 = v_u_138
+                        AdminPanelTeleport:FireServer(v_u_126.UserId, Text_1, Text_2)
+                        v_u_138.Text = "Teleporting..."
+                        v_u_138.BackgroundColor3 = v_u_33.success
+                        task.delay(5, function()
+                            -- upvalues: (ref) v_u_138, (ref) v_u_33, (ref) v_u_113
+                            if v_u_138 and (v_u_138.Parent and v_u_138.Text == "Teleporting...") then
+                                v_u_138.Text = "Teleport"
+                                v_u_138.BackgroundColor3 = v_u_33.accent
+                            end
+                            if v_u_113 == v_u_138 then
+                                v_u_113 = nil
+                            end
+                        end)
+                    end
+                else
+                    return
+                end
+            end)
+            local v_u_154 = false
+            v_u_140.MouseButton1Click:Connect(function()
+                -- upvalues: (ref) v_u_154, (copy) v_u_140, (ref) v_u_33, (ref) AdminPanelBan, (copy) v_u_126
+                if v_u_154 then
+                    v_u_154 = false
+                    AdminPanelBan:FireServer(v_u_126.UserId)
+                    v_u_140.Text = "Banning..."
+                else
+                    v_u_154 = true
+                    v_u_140.Text = "Confirm Ban?"
+                    v_u_140.BackgroundColor3 = v_u_33.danger
+                    v_u_140.TextColor3 = v_u_33.text
+                    task.delay(3, function()
+                        -- upvalues: (ref) v_u_140, (ref) v_u_154, (ref) v_u_33
+                        if v_u_140 and (v_u_140.Parent and v_u_154) then
+                            v_u_154 = false
+                            v_u_140.Text = "Ban"
+                            v_u_140.BackgroundColor3 = v_u_33.tabOff
+                            v_u_140.TextColor3 = v_u_33.danger
+                        end
+                    end)
+                end
+            end)
+            v_u_144.MouseButton1Click:Connect(function()
+                -- upvalues: (ref) AdminWhitelistToggle, (copy) v_u_126, (copy) v_u_144
+                AdminWhitelistToggle:FireServer(v_u_126.UserId)
+                v_u_144.Text = "Whitelisting..."
+            end)
+            v_u_112[v_u_126.Name] = {
+                ["card"] = v127,
+                ["nameLower"] = v_u_126.Name:lower(),
+                ["displayLower"] = v_u_126.DisplayName:lower()
+            }
+        end
+    end
+    v_u_119(v_u_107.Text)
+end
+Players.PlayerAdded:Connect(function()
+    -- upvalues: (ref) v_u_21, (copy) v_u_155
+    if v_u_21 then
+        v_u_155()
+    end
+end)
+Players.PlayerRemoving:Connect(function(_)
+    -- upvalues: (ref) v_u_21, (copy) v_u_155
+    if v_u_21 then
+        task.defer(v_u_155)
+    end
+end)
+v_u_107:GetPropertyChangedSignal("Text"):Connect(function()
+    -- upvalues: (copy) v_u_119, (copy) v_u_107
+    v_u_119(v_u_107.Text)
+end)
+v_u_40(v88, 10, 10, 10, 10)
+local v156 = Instance.new("UIListLayout")
+v156.SortOrder = Enum.SortOrder.LayoutOrder
+v156.FillDirection = Enum.FillDirection.Vertical
+v156.Padding = UDim.new(0, 10)
+v156.Parent = v88
+local v157 = Instance.new("TextLabel")
+v157.Size = UDim2.new(1, 0, 0, 42)
+v157.BackgroundColor3 = v_u_33.bg
+v157.Text = "Saved values auto-fill the Place ID and Job ID fields on every server join."
+v157.TextColor3 = v_u_33.subtle
+v157.Font = Enum.Font.Gotham
+v157.TextSize = 12
+v157.TextWrapped = true
+v157.BorderSizePixel = 0
+v157.LayoutOrder = 0
+v157.ZIndex = 6
+v157.Parent = v88
+local v158 = Instance.new("UICorner")
+v158.CornerRadius = UDim.new(0, 8)
+v158.Parent = v157
+local border_5 = v_u_33.border
+local v160 = Instance.new("UIStroke")
+v160.Color = border_5 or v_u_33.border
+v160.Thickness = 1
+v160.Parent = v157
+local v161 = Instance.new("Frame")
+v161.Size = UDim2.new(1, 0, 0, 0)
+v161.AutomaticSize = Enum.AutomaticSize.Y
+v161.BackgroundColor3 = v_u_33.bg
+v161.BorderSizePixel = 0
+v161.LayoutOrder = 1
+v161.ZIndex = 6
+v161.Parent = v88
+local v162 = Instance.new("UICorner")
+v162.CornerRadius = UDim.new(0, 8)
+v162.Parent = v161
+local border_6 = v_u_33.border
+local v164 = Instance.new("UIStroke")
+v164.Color = border_6 or v_u_33.border
+v164.Thickness = 1
+v164.Parent = v161
+v_u_40(v161, 10, 12, 12, 10)
+local v165 = Instance.new("UIListLayout")
+v165.SortOrder = Enum.SortOrder.LayoutOrder
+v165.FillDirection = Enum.FillDirection.Vertical
+v165.Padding = UDim.new(0, 6)
+v165.Parent = v161
+local v_u_166 = v51(v161, "DEFAULT PLACE ID", "Place ID to save", v_u_27, 1)
+local v_u_167 = v51(v161, "DEFAULT JOB ID", "Job ID to save (optional)", v_u_28, 2)
+local v_u_168 = Instance.new("TextButton")
+v_u_168.Size = UDim2.new(1, 0, 0, 42)
+v_u_168.BorderSizePixel = 0
+v_u_168.Font = Enum.Font.GothamBold
+v_u_168.TextSize = 13
+v_u_168.LayoutOrder = 2
+v_u_168.ZIndex = 6
+v_u_168.Parent = v88
+local v169 = Instance.new("UICorner")
+v169.CornerRadius = UDim.new(0, 8)
+v169.Parent = v_u_168
+local border_7 = v_u_33.border
+local v171 = Instance.new("UIStroke")
+v171.Color = border_7 or v_u_33.border
+v171.Thickness = 1
+v171.Parent = v_u_168
+if v_u_31 then
+    v_u_168.Text = "Friends-only Teleport: ON"
+    v_u_168.BackgroundColor3 = v_u_33.success
+    v_u_168.TextColor3 = v_u_33.text
+else
+    v_u_168.Text = "Friends-only Teleport: OFF"
+    v_u_168.BackgroundColor3 = v_u_33.tabOff
+    v_u_168.TextColor3 = v_u_33.subtle
+end
+v_u_168.MouseButton1Click:Connect(function()
+    -- upvalues: (ref) v_u_31, (ref) v_u_30, (copy) v_u_168, (copy) v_u_33, (copy) AdminPanelSaveSettings, (ref) v_u_27, (ref) v_u_28, (copy) v_u_155
+    v_u_31 = not v_u_31
+    v_u_30 = v_u_31
+    if v_u_31 then
+        v_u_168.Text = "Friends-only Teleport: ON"
+        v_u_168.BackgroundColor3 = v_u_33.success
+        v_u_168.TextColor3 = v_u_33.text
+    else
+        v_u_168.Text = "Friends-only Teleport: OFF"
+        v_u_168.BackgroundColor3 = v_u_33.tabOff
+        v_u_168.TextColor3 = v_u_33.subtle
+    end
+    AdminPanelSaveSettings:FireServer(v_u_27, v_u_28, v_u_31)
+    v_u_155()
+end)
+local v_u_172 = Instance.new("TextButton")
+v_u_172.Size = UDim2.new(1, 0, 0, 42)
+v_u_172.BackgroundColor3 = v_u_33.accent
+v_u_172.Text = "Save Settings"
+v_u_172.TextColor3 = v_u_33.text
+v_u_172.Font = Enum.Font.GothamBold
+v_u_172.TextSize = 13
+v_u_172.BorderSizePixel = 0
+v_u_172.LayoutOrder = 3
+v_u_172.ZIndex = 6
+v_u_172.Parent = v88
+local v173 = Instance.new("UICorner")
+v173.CornerRadius = UDim.new(0, 8)
+v173.Parent = v_u_172
+local v_u_174 = Instance.new("TextLabel")
+v_u_174.Size = UDim2.new(1, 0, 0, 20)
+v_u_174.BackgroundTransparency = 1
+v_u_174.Text = ""
+v_u_174.TextColor3 = v_u_33.success
+v_u_174.Font = Enum.Font.GothamSemibold
+v_u_174.TextSize = 12
+v_u_174.LayoutOrder = 4
+v_u_174.ZIndex = 6
+v_u_174.Parent = v88
+local v175 = Instance.new("TextLabel")
+v175.Size = UDim2.new(1, 0, 0, 14)
+v175.BackgroundTransparency = 1
+v175.Text = "WHITELISTED PLAYERS  \226\128\148  hidden from the list & protected"
+v175.TextColor3 = v_u_33.subtle
+v175.Font = Enum.Font.GothamSemibold
+v175.TextSize = 10
+v175.TextXAlignment = Enum.TextXAlignment.Left
+v175.LayoutOrder = 5
+v175.ZIndex = 6
+v175.Parent = v88
+local v_u_176 = Instance.new("Frame")
+v_u_176.Size = UDim2.new(1, 0, 0, 0)
+v_u_176.AutomaticSize = Enum.AutomaticSize.Y
+v_u_176.BackgroundTransparency = 1
+v_u_176.LayoutOrder = 6
+v_u_176.ZIndex = 6
+v_u_176.Parent = v88
+local v177 = Instance.new("UIListLayout")
+v177.SortOrder = Enum.SortOrder.LayoutOrder
+v177.FillDirection = Enum.FillDirection.Vertical
+v177.Padding = UDim.new(0, 6)
+v177.Parent = v_u_176
+local v_u_178 = Instance.new("TextLabel")
+v_u_178.Size = UDim2.new(1, 0, 0, 20)
+v_u_178.BackgroundTransparency = 1
+v_u_178.Text = "No whitelisted players yet."
+v_u_178.TextColor3 = v_u_33.subtle
+v_u_178.Font = Enum.Font.Gotham
+v_u_178.TextSize = 12
+v_u_178.TextXAlignment = Enum.TextXAlignment.Left
+v_u_178.LayoutOrder = 7
+v_u_178.ZIndex = 6
+v_u_178.Parent = v88
+local v_u_179 = {}
+local function v_u_192() -- name: refreshWhitelistUI
+    -- upvalues: (ref) v_u_179, (ref) v_u_114, (copy) v_u_33, (copy) v_u_176, (copy) AdminWhitelistToggle, (copy) Players, (copy) v_u_178
+    for _, v180 in ipairs(v_u_179) do
+        v180:Destroy()
+    end
+    v_u_179 = {}
+    local v181 = 0
+    for v_u_182 in pairs(v_u_114) do
+        v181 = v181 + 1
+        local v183 = Instance.new("Frame")
+        v183.Size = UDim2.new(1, 0, 0, 34)
+        v183.BackgroundColor3 = v_u_33.card
+        v183.BorderSizePixel = 0
+        v183.ZIndex = 6
+        v183.Parent = v_u_176
+        local v184 = Instance.new("UICorner")
+        v184.CornerRadius = UDim.new(0, 8)
+        v184.Parent = v183
+        local border_8 = v_u_33.border
+        local v186 = Instance.new("UIStroke")
+        v186.Color = border_8 or v_u_33.border
+        v186.Thickness = 1
+        v186.Parent = v183
+        local v_u_187 = Instance.new("TextLabel")
+        v_u_187.Size = UDim2.new(1, -96, 1, 0)
+        v_u_187.Position = UDim2.new(0, 10, 0, 0)
+        v_u_187.BackgroundTransparency = 1
+        v_u_187.Text = "User " .. v_u_182
+        v_u_187.TextColor3 = v_u_33.text
+        v_u_187.Font = Enum.Font.GothamSemibold
+        v_u_187.TextSize = 12
+        v_u_187.TextXAlignment = Enum.TextXAlignment.Left
+        v_u_187.TextTruncate = Enum.TextTruncate.AtEnd
+        v_u_187.ZIndex = 7
+        v_u_187.Parent = v183
+        local v_u_188 = Instance.new("TextButton")
+        v_u_188.Size = UDim2.new(0, 80, 0, 26)
+        v_u_188.Position = UDim2.new(1, -86, 0.5, -13)
+        v_u_188.BackgroundColor3 = v_u_33.danger
+        v_u_188.Text = "Remove"
+        v_u_188.TextColor3 = v_u_33.text
+        v_u_188.Font = Enum.Font.GothamBold
+        v_u_188.TextSize = 12
+        v_u_188.ZIndex = 8
+        v_u_188.Parent = v183
+        local v189 = Instance.new("UICorner")
+        v189.CornerRadius = UDim.new(0, 6)
+        v189.Parent = v_u_188
+        v_u_188.MouseButton1Click:Connect(function()
+            -- upvalues: (ref) AdminWhitelistToggle, (copy) v_u_182, (copy) v_u_188
+            AdminWhitelistToggle:FireServer(v_u_182)
+            v_u_188.Text = "..."
+        end)
+        v_u_179[#v_u_179 + 1] = v183
+        task.spawn(function()
+            -- upvalues: (ref) Players, (copy) v_u_182, (copy) v_u_187
+            local v190, v191 = pcall(function()
+                -- upvalues: (ref) Players, (ref) v_u_182
+                return Players:GetNameFromUserIdAsync(v_u_182)
+            end)
+            if v190 and (v191 and v_u_187.Parent) then
+                v_u_187.Text = v191 .. "  (" .. v_u_182 .. ")"
+            end
+        end)
+    end
+    v_u_178.Visible = v181 == 0
+end
+v_u_172.MouseButton1Click:Connect(function()
+    -- upvalues: (copy) v_u_166, (copy) v_u_167, (copy) AdminPanelSaveSettings, (ref) v_u_31, (copy) v_u_95, (copy) v_u_96, (ref) v_u_27, (ref) v_u_28, (copy) v_u_174, (copy) v_u_172, (copy) v_u_33
+    local Text_3 = v_u_166.Text
+    local Text_4 = v_u_167.Text
+    AdminPanelSaveSettings:FireServer(Text_3, Text_4, v_u_31)
+    v_u_95.Text = Text_3
+    v_u_96.Text = Text_4
+    v_u_27 = Text_3
+    v_u_28 = Text_4
+    v_u_174.Text = "\226\156\147 Saved"
+    v_u_172.BackgroundColor3 = v_u_33.success
+    task.delay(2.5, function()
+        -- upvalues: (ref) v_u_174, (ref) v_u_172, (ref) v_u_33
+        v_u_174.Text = ""
+        v_u_172.BackgroundColor3 = v_u_33.accent
+    end)
+end)
+v_u_74.Players.MouseButton1Click:Connect(function()
+    -- upvalues: (copy) v_u_86, (copy) v_u_155
+    v_u_86("Players")
+    v_u_155()
+end)
+v_u_74.Settings.MouseButton1Click:Connect(function()
+    -- upvalues: (copy) v_u_86
+    v_u_86("Settings")
+end)
+local v_u_195 = false
+v_u_53.MouseButton1Click:Connect(function()
+    -- upvalues: (ref) v_u_195, (copy) v_u_57, (copy) v_u_86, (copy) v_u_155
+    v_u_195 = not v_u_195
+    v_u_57.Visible = v_u_195
+    if v_u_195 then
+        v_u_86("Players")
+        v_u_155()
+    end
+end)
+v65.MouseButton1Click:Connect(function()
+    -- upvalues: (ref) v_u_195, (copy) v_u_57
+    v_u_195 = false
+    v_u_57.Visible = false
+end)
+local v_u_196 = false
+local Position = nil
+local Position_0 = nil
+v61.InputBegan:Connect(function(p199)
+    -- upvalues: (ref) v_u_196, (ref) Position, (ref) Position_0, (copy) v_u_57
+    if p199.UserInputType == Enum.UserInputType.MouseButton1 or p199.UserInputType == Enum.UserInputType.Touch then
+        v_u_196 = true
+        Position = p199.Position
+        Position_0 = v_u_57.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(p200)
+    -- upvalues: (ref) v_u_196, (ref) Position, (copy) v_u_57, (ref) Position_0
+    if v_u_196 and (p200.UserInputType == Enum.UserInputType.MouseMovement or p200.UserInputType == Enum.UserInputType.Touch) then
+        local v201 = p200.Position - Position
+        v_u_57.Position = UDim2.new(Position_0.X.Scale, Position_0.X.Offset + v201.X, Position_0.Y.Scale, Position_0.Y.Offset + v201.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(p202)
+    -- upvalues: (ref) v_u_196
+    if p202.UserInputType == Enum.UserInputType.MouseButton1 or p202.UserInputType == Enum.UserInputType.Touch then
+        v_u_196 = false
+    end
+end)
+AdminTeleportResult.OnClientEvent:Connect(function(p203, p204)
+    -- upvalues: (copy) v_u_111, (copy) v_u_33, (ref) v_u_113
+    v_u_111.TextColor3 = p203 and v_u_33.success or v_u_33.danger
+    v_u_111.Text = p204 or ""
+    task.delay(5, function()
+        -- upvalues: (ref) v_u_111
+        if v_u_111 and v_u_111.Parent then
+            v_u_111.Text = ""
+        end
+    end)
+    local v_u_205 = v_u_113
+    v_u_113 = nil
+    if v_u_205 and v_u_205.Parent then
+        v_u_205.Text = p203 and "Teleport" or "Failed"
+        v_u_205.BackgroundColor3 = p203 and v_u_33.accent or v_u_33.danger
+        task.delay(1.5, function()
+            -- upvalues: (copy) v_u_205, (ref) v_u_33
+            if v_u_205 and (v_u_205.Parent and v_u_205.Text == "Failed") then
+                v_u_205.Text = "Teleport"
+                v_u_205.BackgroundColor3 = v_u_33.accent
+            end
+        end)
+    end
+end)
+AdminPanelBanResult.OnClientEvent:Connect(function(p206, p207)
+    -- upvalues: (copy) v_u_111, (copy) v_u_33, (copy) v_u_155
+    v_u_111.TextColor3 = p206 and v_u_33.success or v_u_33.danger
+    v_u_111.Text = p207 or ""
+    task.delay(5, function()
+        -- upvalues: (ref) v_u_111
+        if v_u_111 and v_u_111.Parent then
+            v_u_111.Text = ""
+        end
+    end)
+    if p206 then
+        task.defer(v_u_155)
+    end
+end)
+v_u_86("Players")
+if v_u_21 then
+    v_u_155()
+end
+task.spawn(function()
+    -- upvalues: (copy) AdminGetWhitelist, (ref) v_u_114, (ref) v_u_21, (copy) v_u_155, (copy) v_u_192
+    local v208, v209 = pcall(function()
+        -- upvalues: (ref) AdminGetWhitelist
+        return AdminGetWhitelist:InvokeServer()
+    end)
+    if v208 and type(v209) == "table" then
+        v_u_114 = {}
+        for _, v210 in ipairs(v209) do
+            v_u_114[v210] = true
+        end
+        if v_u_21 then
+            v_u_155()
+        end
+        v_u_192()
+    end
+end)
+AdminGrantChanged.OnClientEvent:Connect(function(p211, p212)
+    -- upvalues: (ref) v_u_21, (ref) v_u_24, (copy) v_u_53, (ref) v_u_25, (copy) v_u_155, (ref) v_u_195, (copy) v_u_57
+    v_u_21 = (p211 or v_u_24) and true or false
+    v_u_53.Visible = v_u_21
+    if p211 then
+        v_u_25 = p212
+        v_u_155()
+    else
+        v_u_25 = nil
+        if not v_u_24 then
+            v_u_195 = false
+            v_u_57.Visible = false
+        end
+    end
+end)
+local function v_u_221(p213) -- name: fmtTime
+    local v214 = math.floor(p213)
+    local v215 = math.max(0, v214)
+    local v216 = v215 / 3600
+    local v217 = math.floor(v216)
+    local v218 = v215 % 3600 / 60
+    local v219 = math.floor(v218)
+    local v220 = v215 % 60
+    if v217 > 0 then
+        return string.format("%dh %dm %ds", v217, v219, v220)
+    elseif v219 > 0 then
+        return string.format("%dm %ds", v219, v220)
+    else
+        return string.format("%ds", v220)
+    end
+end
+task.spawn(function()
+    -- upvalues: (ref) v_u_24, (copy) v_u_67, (copy) v_u_33, (ref) v_u_25, (copy) v_u_221, (ref) v_u_21, (ref) v_u_195, (copy) v_u_57, (copy) v_u_53
+    while true do
+        if v_u_24 then
+            v_u_67.Text = "Infinite"
+            v_u_67.TextColor3 = v_u_33.accent
+        elseif v_u_25 then
+            local v222 = v_u_25 - os.time()
+            if v222 > 0 then
+                v_u_67.Text = v_u_221(v222) .. " left"
+                v_u_67.TextColor3 = v_u_33.success
+            else
+                v_u_67.Text = "Expired"
+                v_u_67.TextColor3 = v_u_33.danger
+                v_u_25 = nil
+                v_u_21 = false
+                v_u_195 = false
+                v_u_57.Visible = false
+                v_u_53.Visible = false
+            end
+        else
+            v_u_67.Text = ""
+        end
+        task.wait(1)
+    end
+end)
+AdminWhitelistChanged.OnClientEvent:Connect(function(p223)
+    -- upvalues: (ref) v_u_114, (ref) v_u_21, (copy) v_u_155, (copy) v_u_192
+    v_u_114 = {}
+    if type(p223) == "table" then
+        for _, v224 in ipairs(p223) do
+            v_u_114[v224] = true
+        end
+    end
+    if v_u_21 then
+        v_u_155()
+    end
+    v_u_192()
+end)
